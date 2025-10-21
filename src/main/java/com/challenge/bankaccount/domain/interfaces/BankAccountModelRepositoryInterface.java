@@ -3,17 +3,15 @@ package com.challenge.bankaccount.domain.interfaces;
 import com.challenge.bankaccount.domain.model.BankAccountModel;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface BankAccountModelRepositoryInterface {
-    void save (BankAccountModel bankAccountModel);
-    BankAccountModel getBankAccountById(Long id);
-    BankAccountModel getBankAccountByAccountNumber(String accountNumber);
-    List<BankAccountModel> getBankAccountByClientId(Long clientId);
+    BankAccountModel save (BankAccountModel bankAccountModel);
+    Optional<BankAccountModel> findBankAccountById(Long id);
+    Optional<BankAccountModel> findBankAccountByAccountNumberAndClientId(String accountNumber, Long clientId);
+    Optional<BankAccountModel> findBankAccountByIdAndClientId(Long id, Long clientId);
+    List<BankAccountModel> findBankAccountByClientId(Long clientId);
     void deleteBankAccountById(Long id);
-    void deleteBankAccountByAccountNumber(String accountNumber);
-    void deleteBankAccountByClientId(Long clientId);
-    void depositAmount(String accountNumber, Double amount);
-    void withdrawAmount(String accountNumber, Double amount);
-    List<BankAccountModel> getAllBankAccountsByClientId(Long clientId);
-
+    void deleteBankAccountByAccountNumber(String accountNumber, Long clientId);
+    void deleteBankAccountByClientIdAndId(Long clientId, Long id);
 }

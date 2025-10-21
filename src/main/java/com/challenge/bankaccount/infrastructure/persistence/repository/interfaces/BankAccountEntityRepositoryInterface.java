@@ -7,11 +7,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface BankAccountEntityRepositoryInterface extends JpaRepository<BankAccountEntity, Long> {
-    Optional<BankAccountEntity> findBankAccountEntityByAccountNumber(String accountNumber);
-    Optional<BankAccountEntity> findBankAccountEntityById(Long id);
+    Optional<BankAccountEntity> findBankAccountEntityByAccountNumberAndClientId(String accountNumber, Long clientId);
+    Optional<BankAccountEntity> findBankAccountEntityByIdAndClientId(Long id, Long clientId);
     List<BankAccountEntity> findBankAccountEntityByClientId(Long clientId);
-    List<BankAccountEntity> findAllByClientId(Long clientId);
-    void deleteBankAccountEntityById(Long id);
-    void deleteBankAccountEntityByAccountNumber(String accountNumber);
-    void deleteBankAccountEntityByClientId(Long clientId);
+    void deleteBankAccountEntityByAccountNumberAndClientId(String accountNumber, Long clientId);
+    void deleteBankAccountEntityByClientIdAndId(Long clientId, Long id);
 }
