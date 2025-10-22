@@ -1,6 +1,7 @@
 package com.challenge.bankaccount.application.service.impl;
 
 import com.challenge.bankaccount.application.service.interfaces.BankAccountServiceInterface;
+import com.challenge.bankaccount.domain.exception.AccountDuplicatedException;
 import com.challenge.bankaccount.domain.exception.BusinessException;
 import com.challenge.bankaccount.domain.exception.DatabaseUnavailableException;
 import com.challenge.bankaccount.domain.exception.ResourceNotFoundException;
@@ -26,7 +27,7 @@ public class BankAccountServiceImpl implements BankAccountServiceInterface {
     public BankAccountModel save(BankAccountModel bankAccountModel) {
         try {
             this.bankAccountModelRepository.findBankAccountByAccountNumberAndClientId(bankAccountModel.getAccountNumber(), bankAccountModel.getClientId())
-                    .ifPresent(bankAccount -> { throw new BusinessException("Bank account already exists"); });
+                    .ifPresent(bankAccount -> { throw new AccountDuplicatedException("Bank account already exists"); });
             return this.bankAccountModelRepository.save(bankAccountModel);
         } catch (DataIntegrityViolationException e) {
             this.logger.error("Error de tipo DataIntegrityViolationException al intentar guardar una cuenta de banco: {}", e.getMessage());

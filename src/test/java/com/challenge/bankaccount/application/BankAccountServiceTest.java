@@ -1,6 +1,7 @@
 package com.challenge.bankaccount.application;
 
 import com.challenge.bankaccount.application.service.impl.BankAccountServiceImpl;
+import com.challenge.bankaccount.domain.exception.AccountDuplicatedException;
 import com.challenge.bankaccount.domain.exception.BusinessException;
 import com.challenge.bankaccount.domain.interfaces.BankAccountModelRepositoryInterface;
 import com.challenge.bankaccount.domain.model.AccountType;
@@ -12,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -60,11 +62,58 @@ public class BankAccountServiceTest {
         when(this.bankAccountModelRepository.findBankAccountByAccountNumberAndClientId(this.bankAccount.getAccountNumber(), CLIENT_ID_VALIDO)).thenReturn(Optional.of(bankAccount));
 
         // Verificación de la Excepción
-        assertThrows(BusinessException.class, () -> {
+        assertThrows(AccountDuplicatedException.class, () -> {
             this.bankAccountService.save(this.bankAccount);
         });
 
-        // Asegurarse de que el método save nunca fue llamado
+        // Asegurarse de que el metodo save nunca fue llamado
         verify(this.bankAccountModelRepository, never()).save(any(BankAccountModel.class));
+    }
+
+    @Test
+    void depositShouldIncreaseBalance() {
+        // Configuración inicial
+        BigDecimal initialBalance = this.bankAccount.getBalance();
+        BigDecimal depositAmount = BigDecimal.valueOf(500);
+
+        // 1. MOCK FIND: Simulamos que SÍ existe (retorna un Optional con la cuenta)
+        when(this.bankAccountModelRepository.findBankAccountByAccountNumberAndClientId(this.bankAccount.getAccountNumber(), CLIENT_ID_VALIDO))
+                .thenReturn(Optional.of(this.bankAccount));
+
+        // Ejecución del depósito
+        this.bankAccountService.depositAmount(this.bankAccount.getAccountNumber(), depositAmount, CLIENT_ID_VALIDO);
+
+        // Verificación
+        assertEquals(initialBalance.add(depositAmount), this.bankAccount.getBalance(), "El balance después del depósito no es correcto.");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenDepositAmountIsZeroOrNegative() {
+        // Monto a depositar: Cero
+        BigDecimal zeroAmount = BigDecimal.valueOf(-500);
+        this.bankAccount.setBalance(BigDecimal.valueOf(500));
+
+        // Verificación de la Excepción
+        assertThrows(BusinessException.class, () -> {
+            this.bankAccount.deposit(zeroAmount);
+        }, "Debe lanzar BusinessException para montos de depósito iguales a cero.");
+
+        // Verificar que el saldo no cambió (opcional, pero buena práctica)
+        assertEquals(new BigDecimal(500), this.bankAccount.getBalance());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenWithdrawAmountIsNegative() {
+        // Monto a retirar: Negativo
+        BigDecimal negativeAmount = new BigDecimal(-10);
+        this.bankAccount.setBalance(BigDecimal.valueOf(500));
+
+        // Verificación de la Excepción
+        assertThrows(BusinessException.class, () -> {
+            this.bankAccount.withdraw(negativeAmount);
+        }, "Debe lanzar BusinessException para montos de retiro negativos.");
+
+        // Verificar que el saldo no cambió
+        assertEquals(new BigDecimal(500), this.bankAccount.getBalance());
     }
 }

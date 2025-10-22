@@ -1,10 +1,7 @@
 package com.challenge.bankaccount.infrastructure.handler;
 
+import com.challenge.bankaccount.domain.exception.*;
 import com.challenge.bankaccount.presentation.dto.ResponseGeneric;
-import com.challenge.bankaccount.domain.exception.BusinessException;
-import com.challenge.bankaccount.domain.exception.DatabaseUnavailableException;
-import com.challenge.bankaccount.domain.exception.ResourceNotFoundException;
-import com.challenge.bankaccount.domain.exception.ValidationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -61,5 +58,8 @@ public class GlobalExceptionHandler {
         );
     }
 
-
+    @ExceptionHandler(AccountDuplicatedException.class)
+    public ResponseEntity<?> handleAccountDuplicated(AccountDuplicatedException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ResponseGeneric<>("error", ex.getMessage(), null));
+    }
 }
